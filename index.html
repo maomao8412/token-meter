@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta name="tm-mode" content="local" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Token 账本" />
+  <meta name="description" content="全平台 Token 用量计量与成本账本" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./static/icons/icon-180.png" />
+  <link rel="icon" href="./static/icons/icon-32.png" />
+  <link rel="stylesheet" href="./static/styles.css" />
+  <title>Token 账本</title>
+</head>
+<body>
+  <div id="boot" class="boot">
+    <div class="boot-mark">
+      <span class="boot-ring"></span>
+      <span class="boot-letter">T</span>
+    </div>
+    <p>正在打开账本…</p>
+  </div>
+
+  <section id="auth" class="auth hidden">
+    <div class="auth-card">
+      <div class="auth-mark">T</div>
+      <h1>Token 账本</h1>
+      <p class="muted">输入访问口令，查看你的用量</p>
+      <form id="auth-form" class="auth-form">
+        <input id="auth-password" class="input" type="password" inputmode="text" autocomplete="current-password" placeholder="访问口令" />
+        <button class="btn btn-primary" type="submit">进入账本</button>
+      </form>
+      <p id="auth-error" class="auth-error hidden"></p>
+      <p class="auth-foot">数据只保存在你自己的部署里</p>
+    </div>
+  </section>
+
+  <div id="app" class="app hidden">
+    <header id="topbar" class="topbar"></header>
+    <main id="view" class="view"></main>
+    <nav id="tabbar" class="tabbar"></nav>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./static/local-backend.js"></script>
+  <script src="./static/app.js"></script>
+</body>
+</html>
