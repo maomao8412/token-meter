@@ -1320,6 +1320,8 @@
     wrap.querySelectorAll("[data-local-hide]").forEach((el) => el.remove());
     const storage = wrap.querySelector("[data-local-storage]");
     if (storage) storage.textContent = "这台手机（本机）";
+    const auto = wrap.querySelector("[data-local-auto]");
+    if (auto) auto.textContent = "内置对话直连平台";
     const notice = document.createElement("div");
     notice.className = "card";
     notice.innerHTML = `<div class="card-head"><div><h3 class="card-title">本机模式</h3><p class="card-sub">数据只存在这台手机上</p></div><span class="badge badge-app">Local</span></div>
@@ -1455,10 +1457,10 @@ mitm_addon.py  mitmproxy 插件，覆盖 App 和桌面客户端</div>
 
       <div class="card">
         <div class="kv-list">
-          <div class="kv-row"><span class="k">版本</span><span class="v">v1.2.0</span></div>
+          <div class="kv-row"><span class="k">版本</span><span class="v">v1.3.0</span></div>
           <div class="kv-row"><span class="k">计量粒度</span><span class="v">平台 / 按天总账</span></div>
           <div class="kv-row"><span class="k">数据存储</span><span class="v" data-local-storage>服务器 data.json</span></div>
-          <div class="kv-row"><span class="k">自动计量</span><span class="v">OpenAI 兼容网关</span></div>
+          <div class="kv-row"><span class="k">自动计量</span><span class="v" data-local-auto>OpenAI 兼容网关</span></div>
         </div>
         <p class="form-help" style="margin-top:10px">Token 数来自上游返回的 usage 或你手动录入；费用为估算，最终以各平台账单为准。</p>
       </div>
