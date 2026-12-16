@@ -1,7 +1,7 @@
 {
   "name": "Token 账本",
   "short_name": "Token账本",
-  "description": "全平台 Token 用量账本：选平台发消息即自动记录 token 与费用，数据保存在本机，支持手动补录与抓包上报。",
+  "description": "全平台 Token 用量账本：选平台发消息即自动记录 token 与费用，数据保存在本机，可导出备份。",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
