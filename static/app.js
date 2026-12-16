@@ -353,7 +353,7 @@
           <h1 class="brand-title">Token 账本</h1>
           <p class="brand-sub">${esc(date)} · 全平台用量</p>
         </div>
-        <div class="status-pill"><span class="status-dot"></span>已连接</div>
+        <div class="status-pill"><span class="status-dot"></span>${isLocalMode() ? "本机" : "已连接"}</div>
       </div>`;
   }
 
