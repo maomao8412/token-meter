@@ -329,8 +329,11 @@
       state.addDraft.platform_id = state.platforms[0]?.id || "other";
     }
     const chatProvider = getProvider(state.chat.providerId);
-    if (!chatProvider) {
-      const first = state.providers.find((p) => p.has_key && p.enabled) || state.providers[0];
+    const needSwitch =
+      !chatProvider || (isLocalMode() && !state.chat.userPicked && !canDirectConnect(chatProvider));
+    if (needSwitch) {
+      const pool = state.providers.filter((p) => canDirectConnect(p));
+      const first = pool.find((p) => p.has_key && p.enabled) || pool[0] || state.providers[0];
       state.chat.providerId = first?.id || "";
       state.chat.model = first ? modelsForProvider(first)[0] || "" : "";
     } else if (!state.chat.model) {
@@ -422,8 +425,9 @@
     const withKey = providers.filter((p) => p.has_key && p.enabled);
     const options = providers
       .map((p) => {
-        const suffix = !p.has_key ? "（未配置 Key）" : !p.enabled ? "（未启用）" : "";
-        return `<option value="${esc(p.id)}" ${p.id === chat.providerId ? "selected" : ""}>${esc(p.name)}${suffix}</option>`;
+        const blocked = !canDirectConnect(p);
+        const suffix = blocked ? "（需服务器）" : !p.has_key ? "（未配置 Key）" : !p.enabled ? "（未启用）" : "";
+        return `<option value="${esc(p.id)}" ${p.id === chat.providerId ? "selected" : ""} ${blocked ? "disabled" : ""}>${esc(p.name)}${suffix}</option>`;
       })
       .join("");
     const models = modelsForProvider(current);
@@ -1309,6 +1313,14 @@
 
   /* ---------------- settings ---------------- */
 
+  // 本机模式能直连的上游（浏览器跨域允许）：其他平台必须走后端代理
+  const LOCAL_DIRECT_OK = ["deepseek", "moonshot", "doubao", "qwen", "siliconflow"];
+
+  function canDirectConnect(provider) {
+    if (!isLocalMode()) return true;
+    return LOCAL_DIRECT_OK.includes(String((provider && provider.platform_id) || ""));
+  }
+
   function isLocalMode() {
     return Boolean(window.__tokenMeterLocal && window.__tokenMeterLocal.mode === "local");
   }
@@ -2079,6 +2091,7 @@ mitm_addon.py  mitmproxy 插件，覆盖 App 和桌面客户端</div>
       if (target.id === "chat-provider") {
         const provider = getProvider(target.value);
         state.chat.providerId = target.value;
+        state.chat.userPicked = true;
         const models = modelsForProvider(provider);
         state.chat.model = models[0] || "";
         const modelInput = $("#chat-model");
