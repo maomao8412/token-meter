@@ -10,6 +10,37 @@
 
 不用改任何软件的 base_url，也不用记流水账。
 
+## 已经部署好的服务端（推荐用这个）
+
+**https://kb.55160406.org/token/**
+
+这是完整后端版（跑在自有服务器上，`TOKEN_METER_PREFIX=token` 挂在子路径），手机和电脑打开的是同一本账，抓包上报也进这里：
+
+- 手机浏览器打开 →「添加到桌面」，跟原生 App 一样用。
+- 数据存在服务器 `/opt/token_meter/data.json`，多设备共用一份。
+- 服务器模式没有跨域限制，OpenAI、智谱也能在「对话」页直接用。
+- 抓包接入：`/api/ingest` 接受 `X-Ingest-Token`（在「设置 → 抓包接入」里能看到），网页抓包扩展和 mitmproxy addon 都往这里报。
+
+## 网页抓包：浏览器里的 AI 用量自动记账
+
+`tools/capture/extension/` 是一个 Manifest V3 扩展，装上之后在网页版 AI（ChatGPT / DeepSeek / 通义 / 元宝 / Claude / Gemini / Kimi / 豆包 等）正常聊天，每次回复的 token 用量会自动进账本。
+
+安装：`chrome://extensions` → 开「开发者模式」→「加载已解压的扩展程序」→ 选 `extension` 目录。扩展里已预置账本地址和 ingest token，装完点一下「测试连接」显示「连接正常」即可。
+
+原理：`inject.js` 在页面上下文 hook `fetch`/`XHR`，只读响应里的 `usage` 字段；上游不返回 usage 时按文本长度估算，记录里标「估算」。不改请求、不保存对话内容。
+
+命令行抓包（桌面客户端、本地脚本）用 `tools/capture/mitm_addon.py`：
+
+```bash
+export TOKEN_METER_URL=https://kb.55160406.org/token
+export TOKEN_METER_TOKEN=<设置页里的 ingest_token>
+mitmweb -s mitm_addon.py --listen-port 8080
+```
+
+> 注意：上报走 Cloudflare，Cloudflare 会拦 Python-urllib 的默认 UA（error 1010），addon 里已带正常 UA，自己写脚本上报时也要带 `User-Agent`。
+
+> 手机 App 内部流量（鸿蒙 / 安卓 / iOS）是系统级证书校验，不 root 装不进用户 CA，第三方抓不到；网页版、桌面客户端可以。
+
 ## 最省事的用法：直接用手机打开网页（本机模式）
 
 不想折腾服务器的话，用这个地址就行：
