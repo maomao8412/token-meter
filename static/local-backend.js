@@ -1072,7 +1072,8 @@
   // 没有标记时探一次后端：纯静态托管会返回 404/405/501，切本地模式
   const READY = MODE === "local" ? Promise.resolve("local") : (async () => {
     try {
-      const res = await nativeFetch("/api/health", { headers: { Accept: "application/json" } });
+      const probe = new URL("api/health", location.href).href;
+      const res = await nativeFetch(probe, { headers: { Accept: "application/json" } });
       MODE = res.status === 404 || res.status === 405 || res.status === 501 ? "local" : "server";
     } catch {
       MODE = "local";
@@ -1103,14 +1104,28 @@
     return null;
   }
 
+  // 页面可能部署在子路径（如 /token/），统一剥掉前缀再交给本地路由
+  const BASE_DIR = (() => {
+    const p = location.pathname;
+    return p.endsWith("/") ? p : p.replace(/[^/]*$/, "");
+  })();
+
+  function apiPath(pathname) {
+    if (BASE_DIR && BASE_DIR !== "/" && pathname.startsWith(BASE_DIR)) {
+      return "/" + pathname.slice(BASE_DIR.length);
+    }
+    return pathname;
+  }
+
   async function localResponse(method, url, init, input) {
-    if (url.pathname === "/api/chat" && method === "POST") return handleChat(bodyOf(init, input));
-    return handleApi(method, url.pathname, url.searchParams, bodyOf(init, input), (init && init.headers) || (input && input.headers));
+    const pathname = apiPath(url.pathname);
+    if (pathname === "/api/chat" && method === "POST") return handleChat(bodyOf(init, input));
+    return handleApi(method, pathname, url.searchParams, bodyOf(init, input), (init && init.headers) || (input && input.headers));
   }
 
   async function shim(input, init) {
     const url = urlOf(input);
-    if (!url || url.origin !== location.origin || !url.pathname.startsWith("/api/")) {
+    if (!url || url.origin !== location.origin || !apiPath(url.pathname).startsWith("/api/")) {
       return nativeFetch(input, init);
     }
     const method = str((init && init.method) || (input && input.method) || "GET").toUpperCase();
