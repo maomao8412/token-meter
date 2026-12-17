@@ -262,6 +262,16 @@
     }, 2400);
   }
 
+  // 部署在子路径（如 /token/）时，API 也要跟着当前目录走
+  const API_BASE = (() => {
+    const p = location.pathname;
+    return p.endsWith("/") ? p : p.replace(/[^/]*$/, "");
+  })();
+
+  function apiUrl(path) {
+    return path.startsWith("/api") ? API_BASE + path.slice(1) : path;
+  }
+
   async function api(path, options = {}) {
     const opts = { ...options };
     const headers = { ...(opts.headers || {}) };
@@ -270,7 +280,7 @@
       headers["Content-Type"] = "application/json";
       opts.body = JSON.stringify(opts.body);
     }
-    const res = await fetch(path, { ...opts, headers });
+    const res = await fetch(apiUrl(path), { ...opts, headers });
     const contentType = res.headers.get("content-type") || "";
     const payload = contentType.includes("application/json")
       ? await res.json().catch(() => ({}))
@@ -608,7 +618,7 @@
       .map((m) => ({ role: m.role, content: m.content }));
 
     try {
-      const res = await fetch("/api/chat", {
+      const res = await fetch(apiUrl("/api/chat"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -1633,7 +1643,7 @@ mitm_addon.py  mitmproxy 插件，覆盖 App 和桌面客户端</div>
   /* ---------------- export / import ---------------- */
 
   async function downloadFile(path, filename) {
-    const res = await fetch(path, { headers: state.token ? { "X-Access-Token": state.token } : {} });
+    const res = await fetch(apiUrl(path), { headers: state.token ? { "X-Access-Token": state.token } : {} });
     if (!res.ok) throw new Error("导出失败");
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
