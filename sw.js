@@ -1,5 +1,5 @@
 /* Token 账本 service worker */
-const CACHE = "token-meter-v4";
+const CACHE = "token-meter-v5";
 const SHELL = [
   "./",
   "./index.html",
